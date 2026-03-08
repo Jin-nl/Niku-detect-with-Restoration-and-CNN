@@ -1,0 +1,6 @@
+Class	Precision	Recall	F1-score
+overcooked	0.9019	0.8583	0.8796
+undercooked	0.9696	0.9583	0.9640
+well_cooked	0.8333	0.8833	0.8576
+
+Average F1-score	0.9004
