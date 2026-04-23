@@ -1,24 +1,57 @@
 # Niku Detect with Restoration and CNN
 
-This project classifies grilled meat doneness from noisy images by using a two-stage pipeline:
+TH: โปรเจกต์นี้ใช้โมเดล 2 ขั้นตอนเพื่อวิเคราะห์ระดับความสุกของเนื้อย่างจากภาพที่มี noise หรือภาพคุณภาพไม่ดี โดยเริ่มจากโมเดล U-Net สำหรับกู้คืนภาพ แล้วจึงส่งต่อเข้า CNN เพื่อจำแนกคลาสเป็น `undercooked`, `well_cooked` หรือ `overcooked`
 
-1. A U-Net restoration model cleans noisy input images.
-2. A CNN classifier predicts one of three classes: `undercooked`, `well_cooked`, or `overcooked`.
+EN: This project uses a two-stage pipeline to analyze grilled meat doneness from noisy or low-quality images. A U-Net restoration model first cleans the image, then a CNN classifier predicts one of three classes: `undercooked`, `well_cooked`, or `overcooked`.
 
-The repository also includes evaluation scripts, saved result artifacts, and notebooks used during development.
+## Features / ความสามารถ
 
-## Project Overview
+- TH: กู้คืนภาพด้วย U-Net ก่อนทำ classification
+- EN: Restores noisy images with U-Net before classification
+- TH: จำแนกความสุกของเนื้อ 3 คลาส
+- EN: Classifies meat doneness into 3 classes
+- TH: รันทดสอบทั้งโฟลเดอร์และบันทึกผลลัพธ์เป็นไฟล์
+- EN: Runs folder-level inference and exports prediction files
+- TH: รองรับการอัปโหลดรูปเดี่ยวผ่าน command line และ GUI
+- EN: Supports single-image upload through both CLI and GUI
+- TH: แสดงผลแบบ YOLO-like ด้วยกรอบตรวจจับ ชื่อคลาส และค่า confidence
+- EN: Produces a YOLO-like preview with a detection box, class label, and confidence score
+- TH: มีสคริปต์วิเคราะห์ผลลัพธ์พร้อม confusion matrix และ metrics
+- EN: Includes evaluation scripts for metrics and a confusion matrix
 
-The workflow is split into three parts:
+## Project Structure / โครงสร้างโปรเจกต์
 
-- `models/restoration_model.py`: trains the image restoration model on paired noisy/clean images.
-- `models/cnn_classifier.py`: trains the classifier on labeled doneness images.
-- `cnn_tester.py`: restores and classifies all test images, then exports predictions.
-- `niku_analyzer.py`: computes class-wise precision, recall, F1-score, and a confusion matrix from tester outputs.
+```text
+.
+|-- cnn_tester.py
+|-- upload_image_gui.py
+|-- niku_analyzer.py
+|-- models/
+|   |-- cnn_classifier.py
+|   |-- restoration_model.py
+|   `-- *.pth
+|-- notebooks/
+|   |-- cnn_classifier.ipynb
+|   `-- restoration_model.ipynb
+|-- results/
+|   |-- confusion_matrix.png
+|   |-- metrics.txt
+|   `-- other generated outputs
+`-- dataset/
+```
 
-## Dataset Layout
+- TH: `models/restoration_model.py` ใช้สำหรับ train โมเดลกู้คืนภาพ
+- EN: `models/restoration_model.py` trains the restoration model
+- TH: `models/cnn_classifier.py` ใช้สำหรับ train โมเดลจำแนกคลาส
+- EN: `models/cnn_classifier.py` trains the image classifier
+- TH: `cnn_tester.py` ใช้สำหรับ inference ทั้งโฟลเดอร์หรือภาพเดี่ยว
+- EN: `cnn_tester.py` runs batch or single-image inference
+- TH: `upload_image_gui.py` เป็นหน้าต่างสำหรับเลือกรูปและแสดงผลการตรวจจับ
+- EN: `upload_image_gui.py` provides a simple uploader window and detection preview
+- TH: `niku_analyzer.py` คำนวณ precision, recall, F1-score และ confusion matrix
+- EN: `niku_analyzer.py` computes precision, recall, F1-score, and a confusion matrix
 
-This project expects the following local dataset structure:
+## Dataset Layout / โครงสร้างข้อมูล
 
 ```text
 dataset/
@@ -35,84 +68,136 @@ dataset/
     well_cooked/
 ```
 
-Current local dataset counts:
+- TH: `dataset/niku_edr` ใช้สำหรับฝึก restoration model จากคู่ภาพ noisy/clean
+- EN: `dataset/niku_edr` is used to train the restoration model with noisy/clean pairs
+- TH: `dataset/niku_exre` ใช้สำหรับฝึก classifier
+- EN: `dataset/niku_exre` is used to train the classifier
+- TH: `dataset/niku_tsfn` ใช้สำหรับทดสอบโมเดล
+- EN: `dataset/niku_tsfn` is used for evaluation and inference
+
+Current local dataset counts / จำนวนข้อมูลในเครื่องปัจจุบัน:
 
 - `dataset/niku_edr`: 15,000 noisy images and 15,000 clean target images
 - `dataset/niku_exre`: 1,500 classifier training images, 500 per class
 - `dataset/niku_tsfn`: 1,800 noisy test images, 600 per class
 
-## Environment Setup
+## Environment Setup / การติดตั้ง
 
-Use Python 3.10+ and install the required packages:
+TH: ใช้ Python 3.10 ขึ้นไป แล้วติดตั้งแพ็กเกจที่จำเป็นด้วยคำสั่งด้านล่าง
+
+EN: Use Python 3.10+ and install the required packages with the command below.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Main dependencies:
+Main dependencies / ไลบรารีหลัก:
 
-- `torch`, `torchvision`
+- `torch`
+- `torchvision`
 - `Pillow`
 - `numpy`
 - `matplotlib`
 - `scikit-learn`
 
-## Training
+## Training / การฝึกโมเดล
 
-Train the restoration model:
+TH: ฝึกโมเดลกู้คืนภาพ
+
+EN: Train the restoration model.
 
 ```bash
 python models/restoration_model.py
 ```
 
-Train the CNN classifier:
+TH: ฝึกโมเดลจำแนกคลาส
+
+EN: Train the classifier.
 
 ```bash
 python models/cnn_classifier.py --architecture resnet18
 ```
 
-Useful optional arguments:
+Useful optional arguments / พารามิเตอร์เพิ่มเติมที่ใช้บ่อย:
 
 - `--epochs`
 - `--batch-size`
 - `--lr`
 - `--image-size`
 - `--num-workers`
-- `--no-pretrained` for classifier training
+- `--no-pretrained`
 
-Model checkpoints are written to:
+Model checkpoints / ไฟล์โมเดลที่ได้:
 
 - `models/restoration_model.pth`
 - `models/cnn_classifier.pth`
 
-## Inference and Evaluation
+## Inference / การทำนายผล
 
-Run the full restoration + classification pipeline:
+TH: รัน pipeline แบบทั้งโฟลเดอร์เพื่อกู้คืนภาพและจำแนกผลทั้งหมด
+
+EN: Run the full restoration + classification pipeline on the test folder.
 
 ```bash
 python cnn_tester.py
 ```
 
-This generates:
+TH: รันกับภาพเดี่ยวจาก command line
+
+EN: Run single-image inference from the command line.
+
+```bash
+python cnn_tester.py --image-path path/to/your_image.jpg
+```
+
+TH: เปิดหน้าต่างอัปโหลดรูปแบบ GUI
+
+EN: Open the GUI uploader window.
+
+```bash
+python upload_image_gui.py
+```
+
+Single-image outputs / ผลลัพธ์เมื่อใช้ภาพเดี่ยว:
+
+- `results/single_image_restored.png`
+- `results/single_image_detected.png`
+
+GUI outputs / ผลลัพธ์จาก GUI:
+
+- `results/gui_restored_upload.png`
+- `results/gui_detected_upload.png`
+
+Batch outputs / ผลลัพธ์จากการรันทั้งโฟลเดอร์:
 
 - `results/predictions.csv`
 - `results/cnn_tester_control.niku`
 - `results/cnn_tester_results.niku`
 
-Analyze the predictions:
+TH: โหมดภาพเดี่ยวจะสร้างภาพผลลัพธ์แบบ YOLO-like โดยมีกรอบตรวจจับครอบชิ้นเนื้อหลัก พร้อมชื่อคลาสและ confidence
+
+EN: Single-image mode generates a YOLO-like preview with a bounding box around the main meat region, plus the predicted class and confidence score.
+
+## Evaluation / การประเมินผล
+
+TH: ใช้สคริปต์นี้เพื่อคำนวณ metrics และสร้าง confusion matrix จากผลลัพธ์ที่ได้จาก `cnn_tester.py`
+
+EN: Use this script to compute metrics and generate a confusion matrix from `cnn_tester.py` outputs.
 
 ```bash
 python niku_analyzer.py
 ```
 
-This generates:
+Generated evaluation files / ไฟล์ที่สร้าง:
 
 - `results/metrics.txt`
 - `results/confusion_matrix.png`
 
-## Current Result Snapshot
+## Result Snapshot / สรุปผลลัพธ์ปัจจุบัน
 
-From the saved `results/metrics.txt` in this project:
+TH: จากไฟล์ `results/metrics.txt` ที่บันทึกอยู่ในโปรเจกต์นี้
+
+EN: Based on the saved `results/metrics.txt` in this repository.
 
 | Class | Precision | Recall | F1-score |
 | --- | ---: | ---: | ---: |
@@ -120,30 +205,13 @@ From the saved `results/metrics.txt` in this project:
 | undercooked | 0.9696 | 0.9583 | 0.9640 |
 | well_cooked | 0.8333 | 0.8833 | 0.8576 |
 
-Average F1-score: `0.9004`
+Average F1-score / ค่าเฉลี่ย F1-score: `0.9004`
 
-## Repository Structure
+## Notes / หมายเหตุ
 
-```text
-.
-|-- cnn_tester.py
-|-- niku_analyzer.py
-|-- models/
-|   |-- cnn_classifier.py
-|   |-- restoration_model.py
-|   `-- *.pth
-|-- notebooks/
-|   |-- cnn_classifier.ipynb
-|   `-- restoration_model.ipynb
-|-- results/
-|   |-- confusion_matrix.png
-|   |-- metrics.txt
-|   `-- other generated outputs
-`-- dataset/
-```
-
-## Notes
-
-- The code automatically uses CUDA when available, otherwise it falls back to CPU.
-- `cnn_tester.py` enables horizontal-flip test-time augmentation by default. Use `--disable-tta` to turn it off.
-- Large local assets such as datasets and trained checkpoints are intentionally excluded from Git tracking in this repository configuration.
+- TH: ระบบจะใช้ CUDA อัตโนมัติถ้ามี GPU ไม่เช่นนั้นจะ fallback ไปใช้ CPU
+- EN: The code uses CUDA automatically when available; otherwise it falls back to CPU
+- TH: `cnn_tester.py` เปิดใช้ horizontal-flip test-time augmentation เป็นค่าเริ่มต้น และปิดได้ด้วย `--disable-tta`
+- EN: `cnn_tester.py` enables horizontal-flip test-time augmentation by default; disable it with `--disable-tta`
+- TH: dataset และไฟล์ checkpoint ขนาดใหญ่ไม่ได้ถูก track ไว้ใน git
+- EN: Large datasets and checkpoint files are intentionally excluded from git tracking

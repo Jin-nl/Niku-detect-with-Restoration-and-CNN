@@ -11,6 +11,10 @@ models/__pycache__/
 
 results/*.niku
 results/predictions.csv
+results/gui_detected_upload.png
+results/gui_restored_upload.png
+results/single_image_detected.png
+results/single_image_restored.png
 
 venv/
 .venv/
